@@ -22,7 +22,6 @@ class Base(DeclarativeBase):
 
 
 def create_database_if_missing() -> None:
-    """Create the MySQL schema on first start so only the server has to exist."""
     if DB_URL.get_backend_name() != "mysql":
         return
     schema = DB_URL.database.replace("`", "")
@@ -49,7 +48,6 @@ def get_db():
 
 
 def commit_session(db: Session, action: str) -> None:
-    """Commit, or roll back and translate database errors into HTTP errors."""
     try:
         db.commit()
     except IntegrityError as exc:

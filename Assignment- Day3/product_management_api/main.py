@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-import models  # noqa: F401  (registers the tables)
+import models
 from config.database import Base, create_database_if_missing, engine, get_db
 from config.logger import get_logger
 from config.settings import settings
@@ -47,9 +47,6 @@ async def handle_unexpected_error(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
-# ---------------------------------------------------------------- categories
-
-
 @app.post("/categories", response_model=CategoryResponse, status_code=201, tags=["Categories"])
 def create_category(data: CategoryCreate, db: Session = Depends(get_db)):
     return category_service.create_category(db, data)
@@ -73,9 +70,6 @@ def update_category(category_id: int, data: CategoryUpdate, db: Session = Depend
 @app.delete("/categories/{category_id}", tags=["Categories"])
 def delete_category(category_id: int, db: Session = Depends(get_db)):
     return category_service.delete_category(db, category_id)
-
-
-# ---------------------------------------------------------------- products
 
 
 @app.post("/products", response_model=ProductResponse, status_code=201, tags=["Products"])

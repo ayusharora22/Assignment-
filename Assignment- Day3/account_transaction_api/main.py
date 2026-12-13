@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-import models  # noqa: F401  (registers the tables)
+import models
 from config.database import Base, create_database_if_missing, engine, get_db
 from config.logger import get_logger
 from config.settings import settings
@@ -51,9 +51,6 @@ async def handle_unexpected_error(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
-# ---------------------------------------------------------------- accounts
-
-
 @app.post("/accounts", response_model=AccountResponse, status_code=201, tags=["Accounts"])
 def create_account(data: AccountCreate, db: Session = Depends(get_db)):
     return account_service.create_account(db, data)
@@ -84,9 +81,6 @@ def delete_account(account_id: int, db: Session = Depends(get_db)):
     return account_service.delete_account(db, account_id)
 
 
-# ---------------------------------------------------------------- transactions
-
-
 @app.post("/transactions", response_model=TransactionResponse, status_code=201, tags=["Transactions"])
 def create_transaction(data: TransactionCreate, db: Session = Depends(get_db)):
     return transaction_service.create_transaction(db, data)
@@ -95,9 +89,6 @@ def create_transaction(data: TransactionCreate, db: Session = Depends(get_db)):
 @app.get("/transactions", response_model=list[TransactionResponse], tags=["Transactions"])
 def list_transactions(db: Session = Depends(get_db)):
     return transaction_service.list_transactions(db)
-
-
-# Static paths must be registered before "/transactions/{transaction_id}".
 
 
 @app.get("/transactions/search", response_model=list[TransactionResponse], tags=["Transactions"])

@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-import models  # noqa: F401  (registers the tables)
+import models
 from config.database import Base, create_database_if_missing, engine, get_db
 from config.logger import get_logger
 from config.settings import settings
@@ -51,9 +51,6 @@ async def handle_unexpected_error(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
-# ---------------------------------------------------------------- departments
-
-
 @app.post("/departments", response_model=DepartmentResponse, status_code=201, tags=["Departments"])
 def create_department(data: DepartmentCreate, db: Session = Depends(get_db)):
     return department_service.create_department(db, data)
@@ -84,9 +81,6 @@ def delete_department(department_id: int, db: Session = Depends(get_db)):
     return department_service.delete_department(db, department_id)
 
 
-# ---------------------------------------------------------------- employees
-
-
 @app.post("/employees", response_model=EmployeeResponse, status_code=201, tags=["Employees"])
 def create_employee(data: EmployeeCreate, db: Session = Depends(get_db)):
     return employee_service.create_employee(db, data)
@@ -95,9 +89,6 @@ def create_employee(data: EmployeeCreate, db: Session = Depends(get_db)):
 @app.get("/employees", response_model=list[EmployeeResponse], tags=["Employees"])
 def list_employees(db: Session = Depends(get_db)):
     return employee_service.list_employees(db)
-
-
-# Static paths must be registered before "/employees/{employee_id}".
 
 
 @app.get("/employees/search", response_model=list[EmployeeResponse], tags=["Employees"])

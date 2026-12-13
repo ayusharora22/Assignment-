@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-import models  # noqa: F401  (registers the tables)
+import models
 from config.database import Base, create_database_if_missing, engine, get_db
 from config.logger import get_logger
 from config.settings import settings
@@ -51,9 +51,6 @@ async def handle_unexpected_error(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
-# ---------------------------------------------------------------- customers
-
-
 @app.post("/customers", response_model=CustomerResponse, status_code=201, tags=["Customers"])
 def create_customer(data: CustomerCreate, db: Session = Depends(get_db)):
     return customer_service.create_customer(db, data)
@@ -84,9 +81,6 @@ def delete_customer(customer_id: int, db: Session = Depends(get_db)):
     return customer_service.delete_customer(db, customer_id)
 
 
-# ---------------------------------------------------------------- orders
-
-
 @app.post("/orders", response_model=OrderResponse, status_code=201, tags=["Orders"])
 def create_order(data: OrderCreate, db: Session = Depends(get_db)):
     return order_service.create_order(db, data)
@@ -95,9 +89,6 @@ def create_order(data: OrderCreate, db: Session = Depends(get_db)):
 @app.get("/orders", response_model=list[OrderResponse], tags=["Orders"])
 def list_orders(db: Session = Depends(get_db)):
     return order_service.list_orders(db)
-
-
-# Static paths must be registered before "/orders/{order_id}".
 
 
 @app.get("/orders/search", response_model=list[OrderResponse], tags=["Orders"])

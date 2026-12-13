@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-import models  # noqa: F401  (registers the tables)
+import models
 from config.database import Base, create_database_if_missing, engine, get_db
 from config.logger import get_logger
 from config.settings import settings
@@ -51,9 +51,6 @@ async def handle_unexpected_error(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
-# ---------------------------------------------------------------- doctors
-
-
 @app.post("/doctors", response_model=DoctorResponse, status_code=201, tags=["Doctors"])
 def create_doctor(data: DoctorCreate, db: Session = Depends(get_db)):
     return doctor_service.create_doctor(db, data)
@@ -84,9 +81,6 @@ def delete_doctor(doctor_id: int, db: Session = Depends(get_db)):
     return doctor_service.delete_doctor(db, doctor_id)
 
 
-# ---------------------------------------------------------------- appointments
-
-
 @app.post("/appointments", response_model=AppointmentResponse, status_code=201, tags=["Appointments"])
 def create_appointment(data: AppointmentCreate, db: Session = Depends(get_db)):
     return appointment_service.create_appointment(db, data)
@@ -95,9 +89,6 @@ def create_appointment(data: AppointmentCreate, db: Session = Depends(get_db)):
 @app.get("/appointments", response_model=list[AppointmentResponse], tags=["Appointments"])
 def list_appointments(db: Session = Depends(get_db)):
     return appointment_service.list_appointments(db)
-
-
-# Static paths must be registered before "/appointments/{appointment_id}".
 
 
 @app.get("/appointments/search", response_model=list[AppointmentResponse], tags=["Appointments"])
